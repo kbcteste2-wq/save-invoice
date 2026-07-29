@@ -8,6 +8,8 @@ export class InvoiceServiceError extends Error {}
 export interface InvoiceDTO {
   id: string;
   codeFacture: string;
+  numeroFacture: string;
+  codeBon: string;
   client: string;
   telephone: string | null;
   description: string | null;
@@ -24,6 +26,8 @@ function toDTO(invoice: Invoice): InvoiceDTO {
   return {
     id: invoice.id,
     codeFacture: invoice.codeFacture,
+    numeroFacture: invoice.numeroFacture,
+    codeBon: invoice.codeBon,
     client: invoice.client,
     telephone: invoice.telephone,
     description: invoice.description,
@@ -63,6 +67,8 @@ export const invoiceService = {
 
     const invoice = await invoiceRepository.create({
       codeFacture: input.codeFacture,
+      numeroFacture: input.numeroFacture,
+      codeBon: input.codeBon,
       client: input.client,
       telephone: input.telephone || null,
       description: input.description || null,
@@ -86,6 +92,8 @@ export const invoiceService = {
 
     const invoice = await invoiceRepository.update(id, {
       codeFacture: input.codeFacture,
+      numeroFacture: input.numeroFacture,
+      codeBon: input.codeBon,
       client: input.client,
       telephone: input.telephone || null,
       description: input.description || null,

@@ -6,6 +6,16 @@ export const invoiceFormSchema = z.object({
     .min(1, "Le code facture est requis")
     .max(50, "50 caracteres maximum")
     .transform((value) => value.trim().toUpperCase()),
+  numeroFacture: z
+    .string()
+    .min(1, "Le numero facture est requis")
+    .max(50, "50 caracteres maximum")
+    .transform((value) => value.trim().toUpperCase()),
+  codeBon: z
+    .string()
+    .min(1, "Le code du bon est requis")
+    .max(50, "50 caracteres maximum")
+    .transform((value) => value.trim().toUpperCase()),
   client: z.string().min(1, "Le client est requis").max(150),
   telephone: z.string().max(30).optional().or(z.literal("")),
   description: z.string().max(500).optional().or(z.literal("")),

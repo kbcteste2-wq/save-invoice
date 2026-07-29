@@ -78,6 +78,7 @@
 /* Light theme (default)                                              */
 /* ------------------------------------------------------------------ */
 :root {
+  color-scheme: light;
   --radius: 0.75rem;
 
   --background: #fefdfb;
@@ -111,6 +112,7 @@
 /* Dark theme                                                          */
 /* ------------------------------------------------------------------ */
 .dark {
+  color-scheme: dark;
   --background: #12190c;
   --foreground: #f2f1ec;
   --card: #1a2412;

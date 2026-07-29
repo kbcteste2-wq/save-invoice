@@ -14,6 +14,14 @@ export function getInvoiceColumns(defaultTauxTva: number): ColumnDef<InvoiceDTO>
       cell: ({ row }) => <span className="font-subheading font-semibold">{row.original.codeFacture}</span>,
     },
     {
+      accessorKey: "numeroFacture",
+      header: "Numero facture",
+    },
+    {
+      accessorKey: "codeBon",
+      header: "Code du bon",
+    },
+    {
       accessorKey: "client",
       header: "Client",
     },

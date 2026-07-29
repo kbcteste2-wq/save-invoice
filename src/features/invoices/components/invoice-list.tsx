@@ -51,7 +51,7 @@ export function InvoiceList({ defaultTauxTva }: { defaultTauxTva: number }) {
         isLoading={query.isLoading}
         searchValue={search}
         onSearchChange={handleSearchChange}
-        searchPlaceholder="Rechercher par code facture ou client..."
+        searchPlaceholder="Rechercher par code facture, numero facture, code du bon ou client..."
         emptyTitle="Aucune facture"
         emptyDescription="Enregistrez votre premiere facture a partir d'un document papier recu."
         pagination={{

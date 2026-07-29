@@ -33,15 +33,17 @@ enum InvoiceStatus {
 }
 
 model Invoice {
-  id          String   @id @default(cuid())
-  codeFacture String   @unique
-  client      String
-  telephone   String?
-  description String?
-  montantHT   Decimal  @db.Decimal(14, 2)
-  tva         Decimal  @default(0) @db.Decimal(14, 2)
-  montantTTC  Decimal  @db.Decimal(14, 2)
-  dateFacture DateTime @default(now())
+  id            String   @id @default(cuid())
+  codeFacture   String   @unique
+  numeroFacture String
+  codeBon       String
+  client        String
+  telephone     String?
+  description   String?
+  montantHT     Decimal  @db.Decimal(14, 2)
+  tva           Decimal  @default(0) @db.Decimal(14, 2)
+  montantTTC    Decimal  @db.Decimal(14, 2)
+  dateFacture   DateTime @default(now())
 
   statut InvoiceStatus @default(IMPAYE)
   paidAt DateTime?

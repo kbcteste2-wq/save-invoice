@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Loader2, Plus } from "lucide-react";
+import { CalendarIcon, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -43,6 +43,8 @@ function toDefaultValues(invoice: InvoiceDTO | undefined, defaultTauxTva: number
   if (!invoice) {
     return {
       codeFacture: "",
+      numeroFacture: "",
+      codeBon: "",
       client: "",
       telephone: "",
       description: "",
@@ -56,6 +58,8 @@ function toDefaultValues(invoice: InvoiceDTO | undefined, defaultTauxTva: number
 
   return {
     codeFacture: invoice.codeFacture,
+    numeroFacture: invoice.numeroFacture,
+    codeBon: invoice.codeBon,
     client: invoice.client,
     telephone: invoice.telephone ?? "",
     description: invoice.description ?? "",
@@ -74,6 +78,7 @@ export function InvoiceFormDialog({
 }: InvoiceFormDialogProps) {
   const isControlled = controlledOpen !== undefined;
   const [internalOpen, setInternalOpen] = useState(false);
+  const dateInputRef = useRef<HTMLInputElement>(null);
   const open = isControlled ? controlledOpen : internalOpen;
   const setOpen = isControlled ? setControlledOpen! : setInternalOpen;
   const isEditMode = !!invoice;
@@ -150,6 +155,36 @@ export function InvoiceFormDialog({
             <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
+                name="numeroFacture"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Numero facture</FormLabel>
+                    <FormControl>
+                      <Input placeholder="F-2026-001" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="codeBon"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Code du bon</FormLabel>
+                    <FormControl>
+                      <Input placeholder="BON-2026-001" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
                 name="client"
                 render={({ field }) => (
                   <FormItem className="col-span-2 sm:col-span-1">
@@ -191,26 +226,44 @@ export function InvoiceFormDialog({
               )}
             />
 
-            <div className="grid grid-cols-3 gap-4">
-              <FormField
-                control={form.control}
-                name="dateFacture"
-                render={({ field }) => (
-                  <FormItem className="col-span-3 sm:col-span-1">
-                    <FormLabel>Date</FormLabel>
-                    <FormControl>
-                      <Input type="date" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <FormField
+              control={form.control}
+              name="dateFacture"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Date</FormLabel>
+                  <FormControl>
+                    <div className="relative">
+                      <Input
+                        type="date"
+                        className="pr-9"
+                        {...field}
+                        ref={(el) => {
+                          field.ref(el);
+                          dateInputRef.current = el;
+                        }}
+                      />
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        onClick={() => dateInputRef.current?.showPicker?.()}
+                        className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2"
+                      >
+                        <CalendarIcon className="size-4" />
+                      </button>
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
+            <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="montantHT"
                 render={({ field }) => (
-                  <FormItem className="col-span-3 sm:col-span-1">
+                  <FormItem>
                     <FormLabel>Montant HT</FormLabel>
                     <FormControl>
                       <Input
@@ -230,7 +283,7 @@ export function InvoiceFormDialog({
                 control={form.control}
                 name="tauxTva"
                 render={({ field }) => (
-                  <FormItem className="col-span-3 sm:col-span-1">
+                  <FormItem>
                     <FormLabel>TVA (%)</FormLabel>
                     <FormControl>
                       <Input

@@ -19,6 +19,8 @@ function buildWhere(filters: Pick<InvoiceListFilters, "search" | "statut">): Pri
   if (filters.search) {
     where.OR = [
       { codeFacture: { contains: filters.search, mode: "insensitive" } },
+      { numeroFacture: { contains: filters.search, mode: "insensitive" } },
+      { codeBon: { contains: filters.search, mode: "insensitive" } },
       { client: { contains: filters.search, mode: "insensitive" } },
     ];
   }
