@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Authentification (compte simple, sans gestion de roles/permissions)
+// ---------------------------------------------------------------------------
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  invoices Invoice[]
+
+  @@map("users")
+}
+
+// ---------------------------------------------------------------------------
+// Factures (saisies manuellement a partir du papier recu)
+// ---------------------------------------------------------------------------
+
+enum InvoiceStatus {
+  IMPAYE
+  PAYE
+}
+
+model Invoice {
+  id          String   @id @default(cuid())
+  codeFacture String   @unique
+  client      String
+  telephone   String?
+  description String?
+  montantHT   Decimal  @db.Decimal(14, 2)
+  tva         Decimal  @default(0) @db.Decimal(14, 2)
+  montantTTC  Decimal  @db.Decimal(14, 2)
+  dateFacture DateTime @default(now())
+
+  statut InvoiceStatus @default(IMPAYE)
+  paidAt DateTime?
+
+  createdById String?
+  createdBy   User?   @relation(fields: [createdById], references: [id])
+
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([statut])
+  @@index([client])
+  @@index([codeFacture])
+  @@map("invoices")
+}
+
+// ---------------------------------------------------------------------------
+// Parametres entreprise
+// ---------------------------------------------------------------------------
+
+model CompanySetting {
+  id        String   @id @default(cuid())
+  logo      String?
+  nom       String
+  telephone String?
+  email     String?
+  adresse   String?
+  rccm      String?
+  nif       String?
+  tauxTva   Decimal  @default(18) @db.Decimal(5, 2)
+  updatedAt DateTime @updatedAt
+
+  @@map("company_settings")
+}
