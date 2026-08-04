@@ -5,15 +5,22 @@ import { prisma } from "@/lib/prisma";
 export interface InvoiceListFilters {
   search?: string;
   statut?: InvoiceStatus | "ALL";
+  client?: string;
   page: number;
   pageSize: number;
 }
 
-function buildWhere(filters: Pick<InvoiceListFilters, "search" | "statut">): Prisma.InvoiceWhereInput {
+function buildWhere(
+  filters: Pick<InvoiceListFilters, "search" | "statut" | "client">,
+): Prisma.InvoiceWhereInput {
   const where: Prisma.InvoiceWhereInput = { deletedAt: null };
 
   if (filters.statut && filters.statut !== "ALL") {
     where.statut = filters.statut;
+  }
+
+  if (filters.client) {
+    where.client = { equals: filters.client, mode: "insensitive" };
   }
 
   if (filters.search) {

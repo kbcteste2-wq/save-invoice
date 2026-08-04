@@ -29,6 +29,7 @@ export type InvoiceFormInput = z.infer<typeof invoiceFormSchema>;
 export const invoiceListQuerySchema = z.object({
   search: z.string().trim().optional().default(""),
   statut: z.enum(["ALL", "IMPAYE", "PAYE"]).optional().default("ALL"),
+  client: z.string().trim().optional(),
   page: z.coerce.number().int().min(0).optional().default(0),
   pageSize: z.coerce.number().int().min(1).max(100).optional().default(10),
 });

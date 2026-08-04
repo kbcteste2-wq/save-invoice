@@ -19,9 +19,11 @@ import type { InvoiceDTO } from "@/features/invoices/services/invoice.service";
 export function InvoiceRowActions({
   invoice,
   defaultTauxTva,
+  fixedClient,
 }: {
   invoice: InvoiceDTO;
   defaultTauxTva: number;
+  fixedClient?: string;
 }) {
   const [editOpen, setEditOpen] = useState(false);
   const payInvoice = usePayInvoice();
@@ -92,6 +94,7 @@ export function InvoiceRowActions({
       <InvoiceFormDialog
         invoice={invoice}
         defaultTauxTva={defaultTauxTva}
+        fixedClient={fixedClient}
         open={editOpen}
         onOpenChange={setEditOpen}
       />

@@ -34,18 +34,23 @@ import { formatCurrency } from "@/utils/formatters";
 interface InvoiceFormDialogProps {
   invoice?: InvoiceDTO;
   defaultTauxTva: number;
+  fixedClient?: string;
   trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
-function toDefaultValues(invoice: InvoiceDTO | undefined, defaultTauxTva: number): InvoiceFormInput {
+function toDefaultValues(
+  invoice: InvoiceDTO | undefined,
+  defaultTauxTva: number,
+  fixedClient?: string,
+): InvoiceFormInput {
   if (!invoice) {
     return {
       codeFacture: "",
       numeroFacture: "",
       codeBon: "",
-      client: "",
+      client: fixedClient ?? "",
       telephone: "",
       description: "",
       dateFacture: new Date().toISOString().slice(0, 10),
@@ -72,6 +77,7 @@ function toDefaultValues(invoice: InvoiceDTO | undefined, defaultTauxTva: number
 export function InvoiceFormDialog({
   invoice,
   defaultTauxTva,
+  fixedClient,
   trigger,
   open: controlledOpen,
   onOpenChange: setControlledOpen,
@@ -88,14 +94,14 @@ export function InvoiceFormDialog({
 
   const form = useForm<InvoiceFormInput>({
     resolver: zodResolver(invoiceFormSchema),
-    defaultValues: toDefaultValues(invoice, defaultTauxTva),
+    defaultValues: toDefaultValues(invoice, defaultTauxTva, fixedClient),
   });
 
   useEffect(() => {
     if (open) {
-      form.reset(toDefaultValues(invoice, defaultTauxTva));
+      form.reset(toDefaultValues(invoice, defaultTauxTva, fixedClient));
     }
-  }, [open, invoice, defaultTauxTva, form]);
+  }, [open, invoice, defaultTauxTva, fixedClient, form]);
 
   const montantHT = form.watch("montantHT") || 0;
   const tauxTva = form.watch("tauxTva") || 0;
@@ -190,7 +196,7 @@ export function InvoiceFormDialog({
                   <FormItem className="col-span-2 sm:col-span-1">
                     <FormLabel>Client</FormLabel>
                     <FormControl>
-                      <Input placeholder="Nom du client" {...field} />
+                      <Input placeholder="Nom du client" disabled={!!fixedClient} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

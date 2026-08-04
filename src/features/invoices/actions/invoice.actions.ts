@@ -23,7 +23,8 @@ export async function createInvoiceAction(input: InvoiceFormInput): Promise<Acti
     const parsed = invoiceFormSchema.parse(input);
     const session = await auth();
     await invoiceService.create(parsed, session?.user?.id ?? null);
-    revalidatePath("/invoices");
+    revalidatePath("/invoices/carrefour");
+    revalidatePath("/invoices/auchan");
     revalidatePath("/dashboard");
     return { success: true, data: null };
   } catch (error) {
@@ -41,7 +42,8 @@ export async function updateInvoiceAction(
   try {
     const parsed = invoiceFormSchema.parse(input);
     await invoiceService.update(id, parsed);
-    revalidatePath("/invoices");
+    revalidatePath("/invoices/carrefour");
+    revalidatePath("/invoices/auchan");
     revalidatePath("/dashboard");
     return { success: true, data: null };
   } catch (error) {
@@ -55,7 +57,8 @@ export async function updateInvoiceAction(
 export async function payInvoiceAction(id: string): Promise<ActionResult<null>> {
   try {
     await invoiceService.pay(id);
-    revalidatePath("/invoices");
+    revalidatePath("/invoices/carrefour");
+    revalidatePath("/invoices/auchan");
     revalidatePath("/dashboard");
     return { success: true, data: null };
   } catch (error) {
@@ -69,7 +72,8 @@ export async function payInvoiceAction(id: string): Promise<ActionResult<null>> 
 export async function deleteInvoiceAction(id: string): Promise<ActionResult<null>> {
   try {
     await invoiceService.remove(id);
-    revalidatePath("/invoices");
+    revalidatePath("/invoices/carrefour");
+    revalidatePath("/invoices/auchan");
     revalidatePath("/dashboard");
     return { success: true, data: null };
   } catch (error) {

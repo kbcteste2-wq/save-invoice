@@ -12,14 +12,14 @@ import type { InvoiceListQuery } from "@/features/invoices/schemas/invoice.schem
 
 const PAGE_SIZE = 10;
 
-export function InvoiceList({ defaultTauxTva }: { defaultTauxTva: number }) {
+export function InvoiceList({ defaultTauxTva, client }: { defaultTauxTva: number; client: string }) {
   const [search, setSearch] = useState("");
   const [statut, setStatut] = useState<InvoiceListQuery["statut"]>("ALL");
   const [page, setPage] = useState(0);
   const debouncedSearch = useDebounce(search, 300);
 
-  const query = useInvoicesQuery({ search: debouncedSearch, statut, page, pageSize: PAGE_SIZE });
-  const columns = useMemo(() => getInvoiceColumns(defaultTauxTva), [defaultTauxTva]);
+  const query = useInvoicesQuery({ search: debouncedSearch, statut, client, page, pageSize: PAGE_SIZE });
+  const columns = useMemo(() => getInvoiceColumns(defaultTauxTva, client), [defaultTauxTva, client]);
 
   function handleTabChange(value: string) {
     setStatut(value as InvoiceListQuery["statut"]);
@@ -42,7 +42,7 @@ export function InvoiceList({ defaultTauxTva }: { defaultTauxTva: number }) {
           </TabsList>
         </Tabs>
 
-        <InvoiceFormDialog defaultTauxTva={defaultTauxTva} />
+        <InvoiceFormDialog defaultTauxTva={defaultTauxTva} fixedClient={client} />
       </div>
 
       <DataTable
@@ -51,7 +51,7 @@ export function InvoiceList({ defaultTauxTva }: { defaultTauxTva: number }) {
         isLoading={query.isLoading}
         searchValue={search}
         onSearchChange={handleSearchChange}
-        searchPlaceholder="Rechercher par code facture, numero facture, code du bon ou client..."
+        searchPlaceholder="Rechercher par code facture, numero facture ou code du bon..."
         emptyTitle="Aucune facture"
         emptyDescription="Enregistrez votre premiere facture a partir d'un document papier recu."
         pagination={{
