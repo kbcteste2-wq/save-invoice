@@ -26,7 +26,7 @@ export default function LoginPage() {
             className="h-auto w-48"
           />
           <CardTitle className="font-heading text-2xl">Espace de gestion</CardTitle>
-          <CardDescription>Connectez-vous pour acceder a votre tableau de bord.</CardDescription>
+          <CardDescription>Connectez-vous pour accéder à votre tableau de bord.</CardDescription>
         </CardHeader>
         <CardContent>
           <Suspense>

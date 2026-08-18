@@ -26,7 +26,7 @@ export default function Home() {
       </div>
       <Button asChild size="lg" variant="gradient">
         <Link href="/login">
-          Acceder a mon espace
+          Accéder à mon espace
           <ArrowRight className="size-4" />
         </Link>
       </Button>
