@@ -7,10 +7,11 @@ export class InvoiceServiceError extends Error {}
 
 export interface InvoiceDTO {
   id: string;
-  codeFacture: string;
-  numeroFacture: string;
-  codeBon: string;
-  client: string;
+  codeFacture: string | null;
+  numeroFacture: string | null;
+  codeBon: string | null;
+  client: string | null;
+  enseigne: string;
   telephone: string | null;
   description: string | null;
   montantHT: number;
@@ -29,6 +30,7 @@ function toDTO(invoice: Invoice): InvoiceDTO {
     numeroFacture: invoice.numeroFacture,
     codeBon: invoice.codeBon,
     client: invoice.client,
+    enseigne: invoice.enseigne,
     telephone: invoice.telephone,
     description: invoice.description,
     montantHT: invoice.montantHT.toNumber(),
@@ -58,22 +60,26 @@ export const invoiceService = {
   },
 
   async create(input: InvoiceFormInput, createdById: string | null) {
-    const existing = await invoiceRepository.findByCode(input.codeFacture);
-    if (existing) {
-      throw new InvoiceServiceError(`Le code facture "${input.codeFacture}" existe deja.`);
+    if (input.codeFacture) {
+      const existing = await invoiceRepository.findByCode(input.codeFacture);
+      if (existing) {
+        throw new InvoiceServiceError(`Le code facture "${input.codeFacture}" existe deja.`);
+      }
     }
 
-    const { tva, montantTTC } = computeAmounts(input.montantHT, input.tauxTva);
+    const montantHT = input.montantHT ?? 0;
+    const { tva, montantTTC } = computeAmounts(montantHT, input.tauxTva ?? 0);
 
     const invoice = await invoiceRepository.create({
-      codeFacture: input.codeFacture,
-      numeroFacture: input.numeroFacture,
-      codeBon: input.codeBon,
-      client: input.client,
+      codeFacture: input.codeFacture ?? null,
+      numeroFacture: input.numeroFacture ?? null,
+      codeBon: input.codeBon ?? null,
+      client: input.client ?? null,
+      enseigne: input.enseigne,
       telephone: input.telephone || null,
       description: input.description || null,
-      dateFacture: new Date(input.dateFacture),
-      montantHT: input.montantHT,
+      ...(input.dateFacture ? { dateFacture: new Date(input.dateFacture) } : {}),
+      montantHT,
       tva,
       montantTTC,
       ...(createdById ? { createdBy: { connect: { id: createdById } } } : {}),
@@ -83,22 +89,26 @@ export const invoiceService = {
   },
 
   async update(id: string, input: InvoiceFormInput) {
-    const existing = await invoiceRepository.findByCode(input.codeFacture);
-    if (existing && existing.id !== id) {
-      throw new InvoiceServiceError(`Le code facture "${input.codeFacture}" existe deja.`);
+    if (input.codeFacture) {
+      const existing = await invoiceRepository.findByCode(input.codeFacture);
+      if (existing && existing.id !== id) {
+        throw new InvoiceServiceError(`Le code facture "${input.codeFacture}" existe deja.`);
+      }
     }
 
-    const { tva, montantTTC } = computeAmounts(input.montantHT, input.tauxTva);
+    const montantHT = input.montantHT ?? 0;
+    const { tva, montantTTC } = computeAmounts(montantHT, input.tauxTva ?? 0);
 
     const invoice = await invoiceRepository.update(id, {
-      codeFacture: input.codeFacture,
-      numeroFacture: input.numeroFacture,
-      codeBon: input.codeBon,
-      client: input.client,
+      codeFacture: input.codeFacture ?? null,
+      numeroFacture: input.numeroFacture ?? null,
+      codeBon: input.codeBon ?? null,
+      client: input.client ?? null,
+      enseigne: input.enseigne,
       telephone: input.telephone || null,
       description: input.description || null,
-      dateFacture: new Date(input.dateFacture),
-      montantHT: input.montantHT,
+      ...(input.dateFacture ? { dateFacture: new Date(input.dateFacture) } : {}),
+      montantHT,
       tva,
       montantTTC,
     });

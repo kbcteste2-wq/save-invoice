@@ -19,11 +19,11 @@ import type { InvoiceDTO } from "@/features/invoices/services/invoice.service";
 export function InvoiceRowActions({
   invoice,
   defaultTauxTva,
-  fixedClient,
+  enseigne,
 }: {
   invoice: InvoiceDTO;
   defaultTauxTva: number;
-  fixedClient?: string;
+  enseigne: string;
 }) {
   const [editOpen, setEditOpen] = useState(false);
   const payInvoice = usePayInvoice();
@@ -58,7 +58,7 @@ export function InvoiceRowActions({
             </Button>
           }
           title="Marquer cette facture comme payee ?"
-          description={`La facture ${invoice.codeFacture} (${invoice.client}) passera du statut Impayee a Payee.`}
+          description={`La facture ${invoice.codeFacture ?? "sans code"} (${invoice.client ?? "client non renseigne"}) passera du statut Impayee a Payee.`}
           confirmLabel="Confirmer le paiement"
           onConfirm={handlePay}
         />
@@ -83,7 +83,7 @@ export function InvoiceRowActions({
               </DropdownMenuItem>
             }
             title="Supprimer cette facture ?"
-            description={`La facture ${invoice.codeFacture} sera retiree de la liste.`}
+            description={`La facture ${invoice.codeFacture ?? "sans code"} sera retiree de la liste.`}
             confirmLabel="Supprimer"
             destructive
             onConfirm={handleDelete}
@@ -94,7 +94,7 @@ export function InvoiceRowActions({
       <InvoiceFormDialog
         invoice={invoice}
         defaultTauxTva={defaultTauxTva}
-        fixedClient={fixedClient}
+        enseigne={enseigne}
         open={editOpen}
         onOpenChange={setEditOpen}
       />

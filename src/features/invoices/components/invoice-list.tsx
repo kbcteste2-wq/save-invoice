@@ -12,14 +12,14 @@ import type { InvoiceListQuery } from "@/features/invoices/schemas/invoice.schem
 
 const PAGE_SIZE = 10;
 
-export function InvoiceList({ defaultTauxTva, client }: { defaultTauxTva: number; client: string }) {
+export function InvoiceList({ defaultTauxTva, enseigne }: { defaultTauxTva: number; enseigne: string }) {
   const [search, setSearch] = useState("");
   const [statut, setStatut] = useState<InvoiceListQuery["statut"]>("ALL");
   const [page, setPage] = useState(0);
   const debouncedSearch = useDebounce(search, 300);
 
-  const query = useInvoicesQuery({ search: debouncedSearch, statut, client, page, pageSize: PAGE_SIZE });
-  const columns = useMemo(() => getInvoiceColumns(defaultTauxTva, client), [defaultTauxTva, client]);
+  const query = useInvoicesQuery({ search: debouncedSearch, statut, enseigne, page, pageSize: PAGE_SIZE });
+  const columns = useMemo(() => getInvoiceColumns(defaultTauxTva, enseigne), [defaultTauxTva, enseigne]);
 
   function handleTabChange(value: string) {
     setStatut(value as InvoiceListQuery["statut"]);
@@ -42,7 +42,7 @@ export function InvoiceList({ defaultTauxTva, client }: { defaultTauxTva: number
           </TabsList>
         </Tabs>
 
-        <InvoiceFormDialog defaultTauxTva={defaultTauxTva} fixedClient={client} />
+        <InvoiceFormDialog defaultTauxTva={defaultTauxTva} enseigne={enseigne} />
       </div>
 
       <DataTable

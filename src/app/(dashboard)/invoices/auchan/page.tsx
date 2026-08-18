@@ -11,7 +11,7 @@ export default async function AuchanInvoicesPage() {
         title="Client Auchan"
         description="Enregistrez les factures Auchan recues sur papier et suivez leur statut de paiement."
       />
-      <InvoiceList defaultTauxTva={company.tauxTva.toNumber()} client="Auchan" />
+      <InvoiceList defaultTauxTva={company.tauxTva.toNumber()} enseigne="Auchan" />
     </>
   );
 }

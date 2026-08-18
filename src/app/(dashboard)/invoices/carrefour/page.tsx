@@ -11,7 +11,7 @@ export default async function CarrefourInvoicesPage() {
         title="Client Carrefour"
         description="Enregistrez les factures Carrefour recues sur papier et suivez leur statut de paiement."
       />
-      <InvoiceList defaultTauxTva={company.tauxTva.toNumber()} client="Carrefour" />
+      <InvoiceList defaultTauxTva={company.tauxTva.toNumber()} enseigne="Carrefour" />
     </>
   );
 }

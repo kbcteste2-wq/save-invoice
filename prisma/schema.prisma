@@ -34,15 +34,16 @@ enum InvoiceStatus {
 
 model Invoice {
   id            String   @id @default(cuid())
-  codeFacture   String   @unique
-  numeroFacture String
-  codeBon       String
-  client        String
+  codeFacture   String?  @unique
+  numeroFacture String?
+  codeBon       String?
+  client        String?
+  enseigne      String
   telephone     String?
   description   String?
-  montantHT     Decimal  @db.Decimal(14, 2)
+  montantHT     Decimal  @default(0) @db.Decimal(14, 2)
   tva           Decimal  @default(0) @db.Decimal(14, 2)
-  montantTTC    Decimal  @db.Decimal(14, 2)
+  montantTTC    Decimal  @default(0) @db.Decimal(14, 2)
   dateFacture   DateTime @default(now())
 
   statut InvoiceStatus @default(IMPAYE)
@@ -57,6 +58,7 @@ model Invoice {
 
   @@index([statut])
   @@index([client])
+  @@index([enseigne])
   @@index([codeFacture])
   @@map("invoices")
 }

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { CalendarIcon, Loader2, Plus } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,11 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { invoiceFormSchema, type InvoiceFormInput } from "@/features/invoices/schemas/invoice.schema";
+import {
+  invoiceFormSchema,
+  type InvoiceFormInput,
+  type InvoiceFormValues,
+} from "@/features/invoices/schemas/invoice.schema";
 import type { InvoiceDTO } from "@/features/invoices/services/invoice.service";
 import { useCreateInvoice, useUpdateInvoice } from "@/features/invoices/hooks/use-invoices";
 import { formatCurrency } from "@/utils/formatters";
@@ -34,26 +38,60 @@ import { formatCurrency } from "@/utils/formatters";
 interface InvoiceFormDialogProps {
   invoice?: InvoiceDTO;
   defaultTauxTva: number;
-  fixedClient?: string;
+  enseigne: string;
   trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
+const dateFactureRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+
+function isValidFrenchDate(value: string): boolean {
+  const match = value.match(dateFactureRegex);
+  if (!match) return false;
+  const [, day, month, year] = match;
+  const date = new Date(Number(year), Number(month) - 1, Number(day));
+  return (
+    date.getFullYear() === Number(year) &&
+    date.getMonth() === Number(month) - 1 &&
+    date.getDate() === Number(day)
+  );
+}
+
+function formatDateForDisplay(isoDate: string): string {
+  const [year, month, day] = isoDate.slice(0, 10).split("-");
+  return `${day}/${month}/${year}`;
+}
+
+function formatDateForStorage(displayDate: string | undefined): string | undefined {
+  if (!displayDate) return undefined;
+  const [day, month, year] = displayDate.split("/");
+  return `${year}-${month}-${day}`;
+}
+
+function formatDateInput(value: string): string {
+  const digits = value.replace(/\D/g, "").slice(0, 8);
+  const day = digits.slice(0, 2);
+  const month = digits.slice(2, 4);
+  const year = digits.slice(4, 8);
+  return [day, month, year].filter(Boolean).join("/");
+}
+
 function toDefaultValues(
   invoice: InvoiceDTO | undefined,
   defaultTauxTva: number,
-  fixedClient?: string,
-): InvoiceFormInput {
+  enseigne: string,
+): InvoiceFormValues {
   if (!invoice) {
     return {
       codeFacture: "",
       numeroFacture: "",
       codeBon: "",
-      client: fixedClient ?? "",
+      client: "",
+      enseigne: enseigne as InvoiceFormValues["enseigne"],
       telephone: "",
       description: "",
-      dateFacture: new Date().toISOString().slice(0, 10),
+      dateFacture: formatDateForDisplay(new Date().toISOString()),
       montantHT: 0,
       tauxTva: defaultTauxTva,
     };
@@ -62,13 +100,14 @@ function toDefaultValues(
   const tauxTva = invoice.montantHT > 0 ? Math.round((invoice.tva / invoice.montantHT) * 100) : defaultTauxTva;
 
   return {
-    codeFacture: invoice.codeFacture,
-    numeroFacture: invoice.numeroFacture,
-    codeBon: invoice.codeBon,
-    client: invoice.client,
+    codeFacture: invoice.codeFacture ?? "",
+    numeroFacture: invoice.numeroFacture ?? "",
+    codeBon: invoice.codeBon ?? "",
+    client: invoice.client ?? "",
+    enseigne: invoice.enseigne as InvoiceFormValues["enseigne"],
     telephone: invoice.telephone ?? "",
     description: invoice.description ?? "",
-    dateFacture: invoice.dateFacture.slice(0, 10),
+    dateFacture: formatDateForDisplay(invoice.dateFacture),
     montantHT: invoice.montantHT,
     tauxTva,
   };
@@ -77,14 +116,13 @@ function toDefaultValues(
 export function InvoiceFormDialog({
   invoice,
   defaultTauxTva,
-  fixedClient,
+  enseigne,
   trigger,
   open: controlledOpen,
   onOpenChange: setControlledOpen,
 }: InvoiceFormDialogProps) {
   const isControlled = controlledOpen !== undefined;
   const [internalOpen, setInternalOpen] = useState(false);
-  const dateInputRef = useRef<HTMLInputElement>(null);
   const open = isControlled ? controlledOpen : internalOpen;
   const setOpen = isControlled ? setControlledOpen! : setInternalOpen;
   const isEditMode = !!invoice;
@@ -92,16 +130,16 @@ export function InvoiceFormDialog({
   const updateInvoice = useUpdateInvoice();
   const isSubmitting = createInvoice.isPending || updateInvoice.isPending;
 
-  const form = useForm<InvoiceFormInput>({
+  const form = useForm<InvoiceFormValues, unknown, InvoiceFormInput>({
     resolver: zodResolver(invoiceFormSchema),
-    defaultValues: toDefaultValues(invoice, defaultTauxTva, fixedClient),
+    defaultValues: toDefaultValues(invoice, defaultTauxTva, enseigne),
   });
 
   useEffect(() => {
     if (open) {
-      form.reset(toDefaultValues(invoice, defaultTauxTva, fixedClient));
+      form.reset(toDefaultValues(invoice, defaultTauxTva, enseigne));
     }
-  }, [open, invoice, defaultTauxTva, fixedClient, form]);
+  }, [open, invoice, defaultTauxTva, enseigne, form]);
 
   const montantHT = form.watch("montantHT") || 0;
   const tauxTva = form.watch("tauxTva") || 0;
@@ -109,9 +147,15 @@ export function InvoiceFormDialog({
   const montantTTC = Math.round((montantHT + tvaAmount) * 100) / 100;
 
   async function onSubmit(values: InvoiceFormInput) {
+    if (values.dateFacture && !isValidFrenchDate(values.dateFacture)) {
+      form.setError("dateFacture", { message: "Date invalide (JJ/MM/AAAA)" });
+      return;
+    }
+
+    const payload = { ...values, dateFacture: formatDateForStorage(values.dateFacture) };
     const result = isEditMode
-      ? await updateInvoice.mutateAsync({ id: invoice.id, input: values })
-      : await createInvoice.mutateAsync(values);
+      ? await updateInvoice.mutateAsync({ id: invoice.id, input: payload })
+      : await createInvoice.mutateAsync(payload);
 
     if (!result.success) {
       toast.error(result.error);
@@ -136,7 +180,9 @@ export function InvoiceFormDialog({
       )}
       <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? "Modifier la facture" : "Enregistrer une facture"}</DialogTitle>
+          <DialogTitle>
+            {isEditMode ? "Modifier la facture" : "Enregistrer une facture"} - {enseigne}
+          </DialogTitle>
           <DialogDescription>
             Recopiez les informations telles qu&apos;elles figurent sur le document papier recu.
           </DialogDescription>
@@ -196,7 +242,7 @@ export function InvoiceFormDialog({
                   <FormItem className="col-span-2 sm:col-span-1">
                     <FormLabel>Client</FormLabel>
                     <FormControl>
-                      <Input placeholder="Nom du client" disabled={!!fixedClient} {...field} />
+                      <Input placeholder="Nom du client" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -239,25 +285,13 @@ export function InvoiceFormDialog({
                 <FormItem>
                   <FormLabel>Date</FormLabel>
                   <FormControl>
-                    <div className="relative">
-                      <Input
-                        type="date"
-                        className="pr-9"
-                        {...field}
-                        ref={(el) => {
-                          field.ref(el);
-                          dateInputRef.current = el;
-                        }}
-                      />
-                      <button
-                        type="button"
-                        tabIndex={-1}
-                        onClick={() => dateInputRef.current?.showPicker?.()}
-                        className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2"
-                      >
-                        <CalendarIcon className="size-4" />
-                      </button>
-                    </div>
+                    <Input
+                      placeholder="JJ/MM/AAAA"
+                      inputMode="numeric"
+                      maxLength={10}
+                      {...field}
+                      onChange={(e) => field.onChange(formatDateInput(e.target.value))}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

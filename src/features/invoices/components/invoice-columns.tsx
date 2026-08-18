@@ -6,7 +6,7 @@ import { formatCurrency, formatDate } from "@/utils/formatters";
 import type { InvoiceDTO } from "@/features/invoices/services/invoice.service";
 import { InvoiceRowActions } from "@/features/invoices/components/invoice-row-actions";
 
-export function getInvoiceColumns(defaultTauxTva: number, fixedClient?: string): ColumnDef<InvoiceDTO>[] {
+export function getInvoiceColumns(defaultTauxTva: number, enseigne: string): ColumnDef<InvoiceDTO>[] {
   return [
     {
       accessorKey: "codeFacture",
@@ -20,6 +20,10 @@ export function getInvoiceColumns(defaultTauxTva: number, fixedClient?: string):
     {
       accessorKey: "codeBon",
       header: "Code du bon",
+    },
+    {
+      accessorKey: "client",
+      header: "Client",
     },
     {
       accessorKey: "dateFacture",
@@ -44,7 +48,7 @@ export function getInvoiceColumns(defaultTauxTva: number, fixedClient?: string):
       id: "actions",
       header: "",
       cell: ({ row }) => (
-        <InvoiceRowActions invoice={row.original} defaultTauxTva={defaultTauxTva} fixedClient={fixedClient} />
+        <InvoiceRowActions invoice={row.original} defaultTauxTva={defaultTauxTva} enseigne={enseigne} />
       ),
     },
   ];
